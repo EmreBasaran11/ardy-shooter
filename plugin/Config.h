@@ -31,22 +31,22 @@ inline constexpr const char* kOpponentProxyEntityName = "EscaperProxy";
 inline constexpr double kStatePublishIntervalS   = 0.1;   // 10 Hz
 inline constexpr double kVisionStaleTimeoutS     = 1.0;   // 1 sn tespit gelmezse kayip say
 inline constexpr double kWaypointMinIntervalS    = 1.0;   // En cok saniyede 1 go_to
-inline constexpr double kWaypointMinMoveM        = 2.0;   // Hedef 2 m'den fazla kayarsa guncelle
+inline constexpr double kWaypointMinMoveM        = 1.5;   // Hedef 2 m'den fazla kayarsa guncelle
 inline constexpr double kFireMaxBearingDeg       = 5.0;   // +/- 5 derece
 inline constexpr double kFireMaxRangeM           = 15.0;  // 15 metre ve alti
 inline constexpr double kFireCooldownS           = 1.0;   // Iki atis arasi en az 1 sn
 inline constexpr double kDefaultRoundDurationS   = 300.0; // 5 dakika
 
 // Devriye yari capi (metre)
-inline constexpr double kPatrolRadiusM = 8.0;
+inline constexpr double kPatrolRadiusM = 6.0;
 
 // 3B ortam sinirlari (0.0 iken sinirlama kapalidir; GLB sahne koordinati kesinlesince doldurulur)
-inline constexpr double kArenaMinLatDeg = 0.0;
-inline constexpr double kArenaMaxLatDeg = 0.0;
-inline constexpr double kArenaMinLonDeg = 0.0;
-inline constexpr double kArenaMaxLonDeg = 0.0;
+inline constexpr double kArenaMinLatDeg = 40.139865;
+inline constexpr double kArenaMaxLatDeg = 40.140135;
+inline constexpr double kArenaMinLonDeg = 33.069563;
+inline constexpr double kArenaMaxLonDeg = 33.069917;
 
 // Kosum ve atis kayit dosyasi
-inline constexpr const char* kRunLogPath = "C:\\Users\\Basaran\\ardy-shooter-repo\\shooter_runs.csv";
+inline constexpr const char* kRunLogPath = "C:\\N8RO\\logs\\shooter_runs.csv";
 
 } // namespace ardy::shooter
