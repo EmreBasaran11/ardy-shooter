@@ -286,6 +286,12 @@ def main() -> None:
             key = cv2.waitKey(1) & 0xFF
             if key == 27:
                 break
+            if key in (ord("n"), ord("N")):
+                sock.sendto(json.dumps({"command": "start", "roundSeconds": 300}).encode("utf-8"), plugin_addr)
+                print("[CONTROL] Yeni tur (start) gonderildi.")
+            if key in (ord("x"), ord("X")):
+                sock.sendto(json.dumps({"command": "stop"}).encode("utf-8"), plugin_addr)
+                print("[CONTROL] Tur durduruldu (stop).")
             if key == ord("r") and active_mode == "mss":
                 source.select_region()
     except KeyboardInterrupt:

@@ -51,7 +51,7 @@ public:
         return channel_ && channel_->isOpen();
     }
 
-    bool pollLatest(VisionDetection& out);
+    bool pollLatest(VisionDetection& out, std::string* outCommand = nullptr);
 
 private:
     std::unique_ptr<n8ro::core::ICommChannel> channel_;

@@ -110,7 +110,7 @@ bool jsonGetString(std::string_view json, std::string_view key, std::string& out
 
 } // namespace
 
-bool UdpVisionReceiver::pollLatest(VisionDetection& out) {
+bool UdpVisionReceiver::pollLatest(VisionDetection& out, std::string* outCommand) {
     if (!isOpen()) {
         return false;
     }
@@ -124,6 +124,11 @@ bool UdpVisionReceiver::pollLatest(VisionDetection& out) {
             reinterpret_cast<const char*>(datagram.bytes.data()),
             datagram.bytes.size());
 
+        std::string ctrlCmd;
+        if (jsonGetString(payload, "command", ctrlCmd)) {
+            if (outCommand) *outCommand = ctrlCmd;
+            continue;
+        }
         VisionDetection parsed;
         if (!jsonGetBool(payload, "seen", parsed.seen)) {
             continue;
@@ -268,7 +273,7 @@ void ShooterController::handleGameControlPayload(const std::string& payload) {
     double roundSec = kDefaultRoundDurationS;
     (void)jsonGetDouble(payload, "roundSeconds", roundSec);
 
-    if (cmd == "start" || cmd == "reset") {
+    if ((cmd == "start" || cmd == "reset") && !(roundActive_ && roundElapsedS_ < 0.5)) {
         startNewRound(roundSec);
     } else if (cmd == "stop") {
         roundActive_ = false;
@@ -303,7 +308,7 @@ void ShooterController::finishRound(const char* outcome) {
 }
 
 void ShooterController::appendLogLine(const std::string& line) const {
-    std::ofstream file(kRunLogPath, std::ios::app);
+    std::ofstream file(std::string(kN8roRoot) + kRunLogRelPath, std::ios::app);
     if (file.is_open()) {
         file << line << "\n";
     }
@@ -500,8 +505,17 @@ void ShooterController::onTickFrame(double dt) {
     secondsSinceVision_ += dt;
     secondsSinceGoTo_ += dt;
     secondsSinceShot_ += dt;
-    if (visionRx_.pollLatest(latestVision_)) {
+    std::string localCmd;
+    if (visionRx_.pollLatest(latestVision_, &localCmd)) {
         secondsSinceVision_ = 0.0;
+    }
+    if (!localCmd.empty()) {
+        std::ostringstream ctrl;
+        ctrl << "{\"command\":\"" << localCmd << "\",\"roundSeconds\":" << kDefaultRoundDurationS << "}";
+        handleGameControlPayload(ctrl.str());
+        if (peerBus_) {
+            static_cast<void>(peerBus_->publish(kTopicGameControl, ctrl.str(), n8ro::core::MessagePriority::High));
+        }
     }
 
     if (!roundActive_ || !hasOwnPose || !mover_) {

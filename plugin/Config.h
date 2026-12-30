@@ -47,6 +47,6 @@ inline constexpr double kArenaMinLonDeg = 33.069563;
 inline constexpr double kArenaMaxLonDeg = 33.069917;
 
 // Kosum ve atis kayit dosyasi
-inline constexpr const char* kRunLogPath = "C:\\N8RO\\logs\\shooter_runs.csv";
+inline constexpr const char* kRunLogRelPath = "\\logs\\shooter_runs.csv";
 
 } // namespace ardy::shooter
